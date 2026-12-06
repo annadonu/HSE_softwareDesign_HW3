@@ -1,0 +1,68 @@
+services:
+  store-db:
+    image: postgres:16
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: vyshbuild_store }
+    volumes: [store_db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U postgres -d vyshbuild_store"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  store-service:
+    build: { context: ./StoreService, dockerfile: Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=store-db;Port=5432;Database=vyshbuild_store;Username=postgres;Password=postgres
+      Storage__Root: /data/artifacts
+    volumes: [store_artifacts:/data/artifacts]
+    ports: ["5101:8080"]
+    depends_on: { store-db: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  analyze-db:
+    image: postgres:16
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: vyshbuild_analyze }
+    volumes: [analyze_db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U postgres -d vyshbuild_analyze"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  analyze-service:
+    build: { context: ./AnalyzeService, dockerfile: Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=analyze-db;Port=5432;Database=vyshbuild_analyze;Username=postgres;Password=postgres
+      StoreApi__BaseUrl: http://store-service:8080
+    ports: ["5102:8080"]
+    depends_on:
+      analyze-db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  gateway:
+    build: { context: ./Gateway/Gateway.Host, dockerfile: Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      Services__Store: http://store-service:8080
+      Services__Analyze: http://analyze-service:8080
+    ports: ["5100:8080"]
+    # Gateway starts independently so it can return clear 503/504 responses
+    # even when one of the business services is unavailable during startup.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+volumes:
+  store_db_data:
+  analyze_db_data:
+  store_artifacts:

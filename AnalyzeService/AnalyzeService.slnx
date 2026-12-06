@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AnalyzeService.Models/AnalyzeService.Models.csproj" />
+  <Project Path="AnalyzeService.UseCases/AnalyzeService.UseCases.csproj" />
+  <Project Path="AnalyzeService.Infrastructure/AnalyzeService.Infrastructure.csproj" />
+  <Project Path="AnalyzeService.Presentation/AnalyzeService.Presentation.csproj" />
+  <Project Path="AnalyzeService.Host/AnalyzeService.Host.csproj" />
+</Solution>
