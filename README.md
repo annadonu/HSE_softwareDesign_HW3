@@ -1,1 +1,1 @@
-# HSE_softwareDesign_HW3
+# ДЗ №3 по курсу КПО | ПИ ФКН 2026
