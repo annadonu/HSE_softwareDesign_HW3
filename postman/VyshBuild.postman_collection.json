@@ -1,0 +1,120 @@
+{
+  "info": {
+    "name": "VyshBuild API",
+    "description": "Public Gateway API. Import the environment and select a ZIP file in Create submission.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create submission (ZIP upload + synchronous analysis)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  pm.environment.set('submissionId', body.submission.id);",
+              "  pm.environment.set('artifactId', body.submission.artifactId);",
+              "  if (body.report && body.report.id) {",
+              "    pm.environment.set('reportId', body.report.id);",
+              "  } else {",
+              "    pm.environment.set('reportId', '');",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "StudentName",
+              "value": "Student Example",
+              "type": "text"
+            },
+            {
+              "key": "AssignmentId",
+              "value": "HW-3",
+              "type": "text"
+            },
+            {
+              "key": "File",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": "{{gateway}}/api/submissions"
+      }
+    },
+    {
+      "name": "Get submission",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/submissions/{{submissionId}}"
+      }
+    },
+    {
+      "name": "Retry analysis",
+      "request": {
+        "method": "POST",
+        "url": "{{gateway}}/api/submissions/{{submissionId}}/analyze"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const body = pm.response.json();",
+              "  if (body.report && body.report.id) pm.environment.set('reportId', body.report.id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get build report",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/reports/{{reportId}}"
+      }
+    },
+    {
+      "name": "Assignment reports (all attempts)",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/assignments/{{assignmentId}}/reports?latestOnly=false"
+      }
+    },
+    {
+      "name": "Assignment reports (latest attempt per student)",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/assignments/{{assignmentId}}/reports?latestOnly=true"
+      }
+    },
+    {
+      "name": "Build report HTML view",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/reports/{{reportId}}/view"
+      }
+    },
+    {
+      "name": "Download artifact ZIP",
+      "request": {
+        "method": "GET",
+        "url": "{{gateway}}/api/artifacts/{{artifactId}}/download"
+      }
+    }
+  ]
+}

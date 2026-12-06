@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="StoreService/StoreService.Host/StoreService.Host.csproj" />
+  <Project Path="AnalyzeService/AnalyzeService.Host/AnalyzeService.Host.csproj" />
+  <Project Path="Gateway/Gateway.Host/Gateway.Host.csproj" />
+  <Project Path="AnalyzeService/AnalyzeService.Tests/AnalyzeService.Tests.csproj" />
+</Solution>
